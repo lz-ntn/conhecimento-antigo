@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conhecimento Oculto - Jornada JavaScript</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .js-editor {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .code-panel {
+      background: #0d0d12;
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      background: var(--dark-card);
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .code-header span {
+      font-family: "Fira Code", monospace;
+      font-size: 0.8rem;
+      color: var(--gold);
+    }
+    .run-btn {
+      background: var(--gold);
+      color: var(--dark);
+      border: none;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .run-btn:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+    }
+    .code-editor {
+      width: 100%;
+      min-height: 200px;
+      background: #0d0d12;
+      color: #d4d4d8;
+      border: none;
+      padding: 1rem;
+      font-family: "Fira Code", monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+    .output-panel {
+      background: #0d0d12;
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .output-header {
+      padding: 0.8rem 1rem;
+      background: var(--dark-card);
+      border-bottom: 1px solid var(--dark-border);
+      font-family: "Fira Code", monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    .output-console {
+      padding: 1rem;
+      min-height: 200px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.85rem;
+      color: #a1a1aa;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      max-height: 300px;
+    }
+    .output-console .log { color: #d4d4d8; }
+    .output-console .error { color: #ef4444; }
+    .output-console .warn { color: #eab308; }
+    .output-console .success { color: #22c55e; }
+    .output-console .info { color: var(--accent); }
+
+    .journey-progress {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 280px;
+      z-index: 50;
+    }
+    .journey-progress h3 {
+      font-family: "Cinzel", serif;
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .mission-list {
+      list-style: none;
+    }
+    .mission-item {
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mission-item:hover {
+      background: rgba(201, 168, 76, 0.1);
+    }
+    .mission-item.active {
+      background: rgba(201, 168, 76, 0.2);
+      border-left: 3px solid var(--gold);
+    }
+    .mission-item.completed {
+      color: var(--text-muted);
+    }
+    .mission-item.completed::before {
+      content: "✓";
+      color: #22c55e;
+    }
+    .mission-item:not(.completed)::before {
+      content: "○";
+      color: var(--gold);
+    }
+    .mission-icon {
+      font-size: 1.1rem;
+    }
+
+    .concept-explanation {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .concept-explanation h3 {
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .concept-explanation p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .concept-explanation code {
+      background: rgba(124, 107, 196, 0.2);
+      color: var(--gold-light);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.85rem;
+    }
+    .tip-box {
+      background: rgba(124, 107, 196, 0.15);
+      border-left: 3px solid var(--accent);
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 0 8px 8px 0;
+    }
+    .tip-box strong {
+      color: var(--accent);
+    }
+
+    .js-section {
+      padding-top: 100px;
+      margin-top: -60px;
+    }
+
+    @media (max-width: 1200px) {
+      .journey-progress {
+        display: none;
+      }
+    }
+    @media (max-width: 768px) {
+      .js-editor {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== MEDIA SECTION ===== */
+    .media-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .media-tab {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      color: var(--text-muted);
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    .media-tab:hover {
+      border-color: var(--gold);
+      color: var(--text);
+    }
+    .media-tab.active {
+      background: var(--gold);
+      color: var(--dark);
+      border-color: var(--gold);
+    }
+    .media-content {
+      display: grid;
+      gap: 2rem;
+    }
+    .media-content.hidden {
+      display: none;
+    }
+    .media-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+    .media-card h3 {
+      font-family: "Cinzel", serif;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .media-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+    .video-container {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .video-container video {
+      width: 100%;
+      display: block;
+      background: #000;
+    }
+    .audio-player {
+      background: var(--dark);
+      padding: 1.5rem;
+      border-radius: 12px;
+    }
+    .audio-player audio {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#perspectivas">Perspectivas</a>
+    <a href="#mapas">Mapas</a>
+    <a href="#midia">Mídia</a>
+    <a href="#jornada">Jornada JS</a>
+    <a href="#pratica">Prática</a>
+  </nav>
+
+  <section class="hero">
+    <h1>Conhecimento Oculto</h1>
+    <p class="subtitle">A sensação de que a "chave" para a transcendência já foi descoberta, mas está fora do nosso alcance</p>
+    <div class="scroll-hint">↓</div>
+  </section>
+
+  <section id="perspectivas">
+    <h2>A Perspectiva do Véu</h2>
+    <p class="section-intro">Podemos olhar para essa "impressão" através de quatro perspectivas diferentes:</p>
+    
+    <div class="intro-grid">
+      <div class="intro-card">
+        <div class="number">1</div>
+        <h4>Conhecimento Exotérico vs. Esotérico</h4>
+        <p>Historicamente, muitas tradições antigas dividiam o conhecimento em dois níveis: público e reservado para iniciados.</p>
+      </div>
+      <div class="intro-card">
+        <div class="number">2</div>
+        <h4>A "Ocultação" pelo Excesso de Ruído</h4>
+        <p>Hoje, o conhecimento está em todo lugar. Mas existe uma técnica moderna de "esconder": o soterramento por informação.</p>
+      </div>
+      <div class="intro-card">
+        <div class="number">3</div>
+        <h4>Informação e Gnose</h4>
+        <p>Informação é dado bruto. Gnose é o "clique" interno onde o conhecimento se torna parte da sua consciência.</p>
+      </div>
+      <div class="intro-card">
+        <div class="number">4</div>
+        <h4>Estruturas de Poder</h4>
+        <p>A transcendência traz autonomia. Uma pessoa que transcende medos e validação externa é mais difícil de controlar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mapas">
+    <h2>Mapas de Sabedoria</h2>
+    <p class="section-intro">Para falar desses "mapas" de forma direta e sem filtros, precisamos abandonar a ideia de que a sabedoria é um mistério místico e olhá-la como uma tecnologia da consciência.</p>
+
+    <div class="map">
+      <span class="tag">O Código Hermético</span>
+      <h3>O Mapa da Correspondência</h3>
+      <p>"O que está em cima é como o que está embaixo."</p>
+      <p>Este mapa sugere que o universo é fractal. Se você entender o funcionamento de uma célula, você entende o funcionamento de uma galáxia.</p>
+      <p><strong>O Filtro:</strong> A "distração" moderna nos faz focar apenas no externo. Mude sua frequência interna e a realidade externa será obrigada a se ajustar.</p>
+    </div>
+
+    <div class="map">
+      <span class="tag">Advaita Vedanta / Zen</span>
+      <h3>O Mapa da Não-Dualidade</h3>
+      <p>Ele afirma que a separação entre "eu" e "o mundo" é uma ilusão cognitiva (Maya). Você não está observando a vida; você <strong>é</strong> a vida se observando.</p>
+      <p><strong>O Filtro:</strong> O sistema social precisa que você se sinta um indivíduo isolado e carente para que você consuma e compita.</p>
+    </div>
+
+    <div class="map">
+      <span class="tag">Psicologia Junguiana / Alquimia</span>
+      <h3>O Mapa da Sombra</h3>
+      <p>A alquimia antiga não era sobre transformar chumbo em ouro físico, mas sobre transformar a ignorância em consciência.</p>
+      <p><strong>O Filtro:</strong> Enquanto você não integrar sua sombra, você chamará o destino de "azar" ou "conspiração".</p>
+    </div>
+
+    <div class="map">
+      <span class="tag">Lei do Ritmo e Polaridade</span>
+      <h3>O Mapa da Lei do Ritmo</h3>
+      <p>Nada é estático. O sucesso contém a semente do fracasso; a dor contém a semente do aprendizado.</p>
+      <p><strong>O Filtro:</strong> Vivemos em uma cultura que exige "felicidade constante" e "crescimento infinito", gerando ansiedade crônica.</p>
+    </div>
+  </section>
+
+  <!-- SEÇÃO DE MÍDIA -->
+  <section id="midia" class="media-section">
+    <h2>Conteúdo Multimídia</h2>
+    <p class="section-intro">Assista e ouça as explicações sobre os mapas de sabedoria. Selecione um conteúdo abaixo:</p>
+
+    <div class="media-tabs">
+      <button class="media-tab active" data-tab="video">Vídeo</button>
+      <button class="media-tab" data-tab="audio">Áudio</button>
+    </div>
+
+    <div class="media-content" id="videoContent">
+      <div class="media-card">
+        <h3>Mapas Antigos: Ações Diárias</h3>
+        <p>Entenda como os mapas de sabedoria se aplicam ao cotidiano.</p>
+        <div class="video-container">
+          <video controls preload="metadata">
+            <source src="Video/Mapas_Antigos,_Ações_Diárias.mp4" type="video/mp4">
+            Seu navegador não suporta vídeo.
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <div class="media-content hidden" id="audioContent">
+      <div class="media-card">
+        <h3>Mapas Ancestrais contra a Ansiedade Moderna</h3>
+        <p>Uma reflexão sobre como aplicar a sabedoria ancestral no mundo contemporâneo.</p>
+        <div class="audio-player">
+          <audio controls>
+            <source src="audio/Mapas_ancestrais_contra_a_ansiedade_moderna.m4a" type="audio/mp4">
+            Seu navegador não suporta áudio.
+          </audio>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JORNADA JS -->
+  <section id="jornada" class="js-section">
+    <h2>Jornada JavaScript</h2>
+    <p class="section-intro">Como os mapas antigos, JavaScript possui uma estrutura oculta. Cada missão revela um nível de profundidade. Comece sua jornada.</p>
+
+    <div class="journey-progress">
+      <h3>⚔ Missões</h3>
+      <ul class="mission-list" id="missionList"></ul>
+    </div>
+
+    <div id="missionContent">
+      <!-- Conteúdo carregado dinamicamente -->
+    </div>
+  </section>
+
+  <section id="ocultacao">
+    <h2>Por Que Parecem "Escondidos"?</h2>
+    <p class="section-intro">A verdade é objetiva: esses mapas estão disponíveis em livros de R$10 ou em PDFs gratuitos. O "mascaramento" acontece por três vias:</p>
+
+    <div class="ocultacao-grid">
+      <div class="ocultacao-item">
+        <div class="icon">🔣</div>
+        <h4>Linguagem Simbólica</h4>
+        <p>Antigamente, usavam deuses e elementos químicos para descrever processos mentais. Quem não entende a metáfora acha que é "conto de fadas".</p>
+      </div>
+      <div class="ocultacao-item">
+        <div class="icon">🧠</div>
+        <h4>A Armadilha do Intelecto</h4>
+        <p>As pessoas leem o mapa e acham que conhecem o caminho. <strong>Saber que a água é H₂O não mata a sede.</strong></p>
+      </div>
+      <div class="ocultacao-item">
+        <div class="icon">⚡</div>
+        <h4>Fricção Biológica</h4>
+        <p>O cérebro humano é programado para sobrevivência e prazer imediato, não para a iluminação. Transcender exige ir contra os seus próprios instintos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pratica">
+    <h2>Da Percepção à Prática</h2>
+    <p class="section-intro">A "ocultação" deixa de ser um mistério externo e passa a ser uma resistência interna.</p>
+
+    <ul class="pratica-list">
+      <li data-step="1">
+        <h4>A "Armadilha do Observador"</h4>
+        <p>É fácil se tornar um colecionador de mapas (ler tudo, entender tudo intelectualmente) e esquecer de caminhar. Se ela não altera a forma como você reage a um problema hoje, ela ainda é apenas "informação".</p>
+      </li>
+      <li data-step="2">
+        <h4>O Retorno ao Simples</h4>
+        <p>Muitas vezes, buscamos segredos complexos, mas a verdade "escondida" é geralmente o óbvio que ignoramos. Coisas como a qualidade da sua respiração, a natureza dos seus pensamentos automáticos e a sua capacidade de estar presente no agora.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="cta">
+    <h2>O Desafio</h2>
+    <p>O desafio não é mais encontrar o mapa, mas conseguir lê-lo em meio ao caos do mundo moderno e, principalmente, ter a coragem de trilhar o caminho que ele indica.</p>
+    <blockquote>
+      "O ponto de virada é entender que esses mapas não são contraditórios; eles são complementares."
+    </blockquote>
+  </section>
+
+  <footer>
+    <p>Conhecimento Oculto — Da Percepção à Prática</p>
+  </footer>
+
+  <script src="js/jornada.js"></script>
+  <script>
+    // Media tabs functionality
+    document.querySelectorAll('.media-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.media-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.media-content').forEach(c => c.classList.add('hidden'));
+        
+        tab.classList.add('active');
+        const contentId = tab.dataset.tab + 'Content';
+        document.getElementById(contentId).classList.remove('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
